@@ -58,15 +58,24 @@ const art=mountains()
 const ranks=['E','D','C','B','A','S','S+'],bases=[0,30,100,200,400,800,1200],costs=[0,10,40,80,200,400,600],types=['Jutsu','Básico','Jūken','Efeitos','Genjutsu'],defenses=['Total fixo','Esquiva','Bloqueio','Ninjutsu','Taijutsu','Espaço-tempo','Sem bônus'],arts=['Ninjutsu','Taijutsu'],effects=['Explosão','Queimadura','Sangramento','Sufocamento'],bonus=(a,n)=>(a?[0,0,20,50,100,150]:[0,0,50,100,150,200])[n]??0
 const armPoints=[0,0,10,20,40,60,85],armOptions=armPoints.map((x,i)=>i?'Rank '+ranks[i-1]+' (+'+x+')':'Sem armamento')
 const basicNames=['Contundente','Perfurante','Cortante']
-const def={arm:0,mine:false,incoming:false,title:'',foe:'',mode:0,d1:6,d2:4,manual:true,sum:10,confirmCrit:0,hit:true,crit:10,art:0,rank:3,attr:4,goal:0,base:200,auto:true,extra:0,atkP:0,cost:80,manip:false,def:0,fixed:14,defAttr:3,drank:3,dextra:0,mit:0,dbonus:0,armor:0,absorb:0,phys:0,kind:0,str:2,vel:2,applyStr:true,element:0,effect:0,grade:1,turns:1,st:4,effP:3,hp:400,maxhp:400,kai:0,gp:0,gr:2,gen:3,nonlethal:false}
+const defBonus=s=>s.def===3||s.def===4?bonus(s.def===4,s.defAttr):0
+const resistance=s=>s.def===5?s.defBase:Math.max(0,s.defBase+defBonus(s)+s.dbOn)
+const resLine=s=>s.def===5?resistance(s)+' de resistência':s.defBase+' + '+defBonus(s)+' ('+arts[Number(s.def===4)]+' '+s.defAttr+')'+(s.dbOn?sign(s.dbOn)+' (extra)':'')+' = '+resistance(s)+' de resistência'
+const forceLine=s=>s.base+' + '+bonus(s.art,s.attr)+' ('+arts[s.art]+' '+s.attr+')'+(s.extra?sign(s.extra)+' (extra)':'')+' = '+Math.max(0,s.base+bonus(s.art,s.attr)+s.extra)
+const def={arm:0,mine:false,incoming:false,title:'',foe:'',mode:0,d1:6,d2:4,manual:true,sum:10,confirmCrit:0,hit:true,crit:10,art:0,rank:3,attr:4,goal:0,base:200,extra:0,atkP:0,cost:80,manip:false,def:0,fixed:14,defAttr:3,drank:3,dextra:0,defBase:200,dbOn:0,armor:0,absorb:0,phys:0,kind:0,str:2,vel:2,applyStr:true,element:0,effect:0,grade:1,turns:1,st:4,effP:3,hp:400,maxhp:400,kai:0,gp:0,gr:2,gen:3,nonlethal:false}
 let batch='',batchText='';let S={...def},saved=[],log=[],tab=0,dark=false,last='',active='',timer
-const samples=[['Shikigami no Mai',{auto:false,manip:true,cost:100,goal:1}],['Jūken de Luna',{mode:2,d1:7,d2:6,sum:13}],['Katon contra barreira',{d1:3,d2:2,sum:5,def:3,defAttr:4,mit:200,auto:false,attr:5,base:400,rank:4,cost:200,element:1}],['Golpe contundente',{mode:1}],['Perfurante • Rank C',{mode:1,kind:1,arm:3,str:3,sum:2,d1:1,d2:1}],['Explosão média',{mode:3,grade:2}],['Genjutsu • Kai',{mode:4}],['Explosão',{title:'Explosão'}],['Barreira de papel',{title:'Barreira de papel',mine:true,def:3,defAttr:4,mit:200}]].map(([name,o])=>({name,s:{...def,...o}}))
+const samples=[['Shikigami no Mai',{manip:true,cost:100,goal:1}],['Jūken de Luna',{mode:2,d1:7,d2:6,sum:13}],['Katon contra barreira',{d1:3,d2:2,sum:5,def:3,defAttr:4,defBase:200,attr:5,base:400,rank:4,cost:200,element:1}],['Golpe contundente',{mode:1}],['Perfurante • Rank C',{mode:1,kind:1,arm:3,str:3,sum:2,d1:1,d2:1}],['Explosão média',{mode:3,grade:2}],['Genjutsu • Kai',{mode:4}],['Explosão',{title:'Explosão'}],['Taijutsu • Rank B',{art:1,attr:4}],['Barreira de papel',{title:'Barreira de papel',mine:true,def:3,defAttr:4,defBase:200}]].map(([name,o])=>({name,s:{...def,...o}}))
 function safe(o){let v={...def};for(let k of Object.keys(v)){if(typeof v[k]==='string'){if(typeof o?.[k]==='string')v[k]=o[k].slice(0,55)}else if(typeof v[k]==='boolean'){if(typeof o?.[k]==='boolean')v[k]=o[k]}else if(Number.isSafeInteger(o?.[k])&&Math.abs(o[k])<=999999)v[k]=o[k]}
-for(let [k,m] of Object.entries({mode:4,art:1,goal:1,def:6,rank:6,drank:6,arm:6,kind:2,element:3,effect:3,kai:2,gr:6,armor:5,confirmCrit:2}))if(v[k]<0||v[k]>m)v[k]=def[k];v.effP=Math.max(1,v.effP);return v}
+for(let [k,m] of Object.entries({mode:4,art:1,goal:1,def:6,rank:6,drank:6,arm:6,kind:2,element:3,effect:3,kai:2,gr:6,armor:5,confirmCrit:2}))if(v[k]<0||v[k]>m)v[k]=def[k];v.effP=Math.max(1,v.effP)
+if(o&&o.defBase===undefined){
+ v.defBase=v.def===5?(o.mit||0):bases[v.drank]
+ if([3,4].includes(v.def)&&Number.isSafeInteger(o.mit)&&o.mit!==v.defBase&&o.mit>0)v.dbOn=o.mit-v.defBase-defBonus(v)
+}
+return v}
 const clean=arr=>Array.isArray(arr)?arr.filter(a=>a&&typeof a.name==='string'&&a.s).map(a=>({name:a.name.slice(0,65),s:safe(a.s),date:String(a.date||'').slice(0,30)})):[]
 function fail(){ $('#alert').innerHTML='<div class="tip warn">O navegador bloqueou o armazenamento local. Exporte seus presets antes de sair.</div>' }
 try{let data=JSON.parse(localStorage.kiriV1||'{}');S=safe(data.s);saved=clean(data.saved);log=clean(data.log);dark=!!data.dark;active=String(data.active||'')}catch{fail()}
-const selfDef=()=>({...def,mine:true,def:3,defAttr:4,mit:200})
+const selfDef=()=>({...def,mine:true,def:3,defAttr:4,defBase:200})
 let other=S.mine?{...def}:selfDef()
 try{let x=JSON.parse(localStorage.kiriOther||'null');if(x&&x.mine!==S.mine)other=safe(x)}catch{}
 function persist(){try{localStorage.kiriOther=JSON.stringify(other);localStorage.kiriV1=JSON.stringify({s:S,saved,log,dark,active})}catch{fail()}}
@@ -87,14 +96,14 @@ function fields(){
 let s=S,m=s.mode,j=m===0,g=m===4,e=m===3,b=m===1,u=m===2
 let rolls='<div class="section">'+title(s.mine?'Dados do adversário':'Dados do Dattebayo','sheet','violet',btn('manual',s.manual?'Inserir separados':'Inserir soma','','quiet'))+grid((s.manual?n('sum','Soma dos 2d10',2,20)+sel('confirmCrit','Crítico',['Automático se dedutível','Sim','Não']):n('d1','Dado 1',1,10)+n('d2','Dado 2',1,10)))+'<div id="rollnote" style="margin-top:10px" class="small"></div></div>'
 if(b||u)rolls+=`<details class="options" id="sequence"><summary>Sequência de acertos</summary><label>Separe as somas por vírgula ou use pares de dados<textarea data-batch rows="2" placeholder="13, 10, 9, 12, 7, 10+6">${esc(batch)}</textarea></label><small>Somente golpes que acertaram. Prevalecem os pares quando informados. A sequência é temporária.</small><div id="batchout"></div></details>`
-let a= j?grid(sel('art','Estilo',arts)+stat('attr','Atributo')+sel('rank','Rank',ranks),'three')+grid(n('base','Força base')+n('extra','Bônus extra',-9999)+n('cost','Custo em CH'),'three')+grid(tick('auto','Bônus de atributo')+tick('manip','Manipulação'))+'<div class="small" id="bonus"></div>'+grid(sel('goal','Aplicação',['Dano','Imobilização'])+sel('element','Tipo de dano',['Contundente','Queimadura','Corte / perfuração','Sem crítico físico']))+(s.element===1?grid(n('grade','Grau da queimadura',1,3,true)):''):
+let a= j?grid(sel('art','Estilo',arts)+stat('attr',arts[s.art])+sel('rank','Rank',ranks),'three')+grid(n('base','Força base')+n('extra','Bônus extra',-9999)+n('cost','Custo em CH'),'three')+'<div class="tip" id="bonus"></div>'+tick('manip','Manipulação')+grid(sel('goal','Aplicação',['Dano','Imobilização'])+sel('element','Tipo de dano',['Contundente','Queimadura','Corte / perfuração','Sem crítico físico']))+(s.element===1?grid(n('grade','Grau da queimadura',1,3,true)):''):
 b?grid(sel('kind','Tipo de golpe',basicNames)+sel('arm','Armamento',armOptions)+stat('str','Força')+n('extra','Outros bônus',-9999))+tick('applyStr','Somar dano de Força')+'<div class="small" id="basicInfo"></div>':
 u?grid(stat('vel','Velocidade')+n('extra','Dano extra',-9999))+'<p class="small" style="margin-top:10px">Ignora resistência de Força e causa 15 de dano ao chakra por acerto.</p>':
 e?grid(sel('effect','Efeito',effects)+(s.effect===3?n('st','Vigor atual',0,100):n('effP','Potência (mín. 1)',1,100,true))+(s.effect<2?sel('grade',s.effect?'Grau':'Tamanho',s.effect?['Selecione','1º grau','2º grau','3º grau']:['Selecione','Pequena','Média','Grande']):n('turns','Turnos',1,100,true)),'three')+(s.effect!==3?sel('confirmCrit','Crítico',['Não','Sim']):''):
 grid(sel('rank','Rank',ranks)+stat('gen','Genjutsu')+n('base','Dano base'),'three')+grid(sel('kai','Resposta',['Kai após detecção','Sem Kai','Interferência externa'])+sel('gr','Rank máximo do alvo',ranks)+n('gp','Potência arbitrada',-100,100,true))+'<p class="small">Informe a potência final do juiz. O bônus do atributo é mostrado à parte.</p>'
 let d=sel('def','Defesa',defenses)+(s.def===0?n('fixed','Total com o 11',0,999):s.def===6?'':stat('defAttr',s.def===1?'Velocidade':s.def===2?'Força':s.def===4?'Taijutsu':'Ninjutsu'))+(s.def>=3&&s.def<=5?sel('drank','Rank defensivo',ranks):'')
 let eq=grid((only(s)?'':n('atkP','Bônus de p · ataque',-100,100))+n('dextra','Bônus de p · defesa',-100,100)+(s.def===2?sel('armor','Armadura',['Nenhuma','D','C','B','A','S']):'')+(only(s)?'':n('absorb','Absorção extra')+(!u?n('phys','Resistência física',-10,999):'')+n('crit','Crítico a partir de',2,10,true)))
-let defense='<div class="section">'+title(s.mine?'Minha defesa':'Defesa do alvo','shield','blue',only(s)?'':tick('hit',s.mine?'Fui atingido':'Acertei'))+grid(d,s.def>=3?'three':'')+(s.def>=3&&s.def<=5?grid(n('mit','Resistência total da técnica')+btn('baseDef','Usar tabela','calc','secondary','Carregar base + bônus do atributo')):'')+(only(s)?eq:opts('Ajustes de potência e mitigação',eq,'mods'))+'</div>'
+let defense='<div class="section">'+title(s.mine?'Minha defesa':'Defesa do alvo','shield','blue',only(s)?'':tick('hit',s.mine?'Fui atingido':'Acertei'))+grid(d,s.def>=3?'three':'')+(s.def>=3&&s.def<=5?grid(n('defBase',s.def===5?'Resistência total':'Resistência base')+(s.def===5?'':n('dbOn','Ajuste de resistência',-9999)))+'<div class="tip" id="resInfo"></div>':'')+(only(s)?eq:opts('Ajustes de potência e mitigação',eq,'mods'))+'</div>'
 let top='<div class="section"><div class="roles">'+btn('side:0','Meu ataque','sword',s.mine?'':'chosen')+btn('side:1','Minha defesa','shield',s.mine?'chosen':'')+'</div>'+(s.mine?'<div class="switchline">'+tick('incoming','Calcular também o dano recebido')+'</div>':'')+grid(named('title','Nome no post',only(s)?'Ex. Barreira de papel':'Ex. Explosão')+(only(s)?'':named('foe',s.mine?'Atacante':'Alvo',s.mine?'Adversário':'NPC')))+(only(s)?'<p class="small">A defesa usa a base 11. Só o atacante informa os dados.</p>':'')+'</div>'
 let attack='<div class="section">'+title(s.mine?'Ataque recebido':'Meu ataque','sword','coral','<span id="att"></span>')+'<div class="tabs">'+types.map((t,i)=>btn('mode:'+i,t,'',i===m?'sel':'')).join('')+'</div>'+a+'</div>'
 let life='<div class="section">'+opts(s.mine?'Minha vida e ferimentos':'Vida do alvo e ferimentos',grid(n('hp','HP atual')+n('maxhp','HP máximo',1))+tick('nonlethal','Combate não letal'),'life')+'</div>'
@@ -107,10 +116,10 @@ let roll=s.manual?s.sum:s.d1+s.d2,critical=e?s.confirmCrit===1:g?false:s.manual?
 let unsure=!e&&!g&&s.manual&&!s.confirmCrit&&roll>s.crit&&roll<=2*(s.crit-1)
 let arm=s.def===2?s.armor:0,dp=s.def===0?s.fixed:11+(s.def===6?0:s.defAttr)+(tech?s.drank:0)+Math.floor(arm/2)
 dp+=s.dextra
-if(only(s))return {p:dp,heading:'Minha defesa',mod:defenses[s.def],label:'Defesa total',damage:dp,second:tech?'Resistência':'Absorção da armadura',val:tech?s.mit:arm*10,dp,lines:[defLine(s,dp)],notes:[]}
+if(only(s))return {p:dp,heading:'Minha defesa',mod:defenses[s.def],label:'Defesa total',damage:dp,second:tech?'Resistência':'Absorção da armadura',val:tech?resistance(s):arm*10,dp,lines:[defLine(s,dp)],notes:[]}
 let at=(j?s.attr+s.rank:b?s.str:s.vel)+s.atkP,raw=roll+at-dp,p=j?raw:Math.max(1,raw),lines=[],notes=[],damage=0,ongoing=0,applied=true,mod='',dealt='',heading='Potência final',label='Dano imediato',second='Defesa total',val=dp
 let category=j?s.element:u?2:b?(s.kind?2:0):3,grade=s.grade,delivery=0,miss=false,lethal=false,control=j&&s.goal===1
-let bonusA=s.auto?bonus(s.art,s.attr):0,force=Math.max(0,s.base+bonusA+s.extra)
+let bonusA=j?bonus(s.art,s.attr):0,force=Math.max(0,s.base+bonusA+s.extra)
 let mitigation=arm*10+s.absorb+(u?0:s.phys),before=0
 if(e){
  p=Math.max(1,s.effP);if(s.effP<1&&s.effect!==3)notes.push('Potência mínima aplicada ao efeito: 1 p.');heading='Potência aplicada';second='Por turno';val='—'
@@ -132,8 +141,8 @@ if(e){
  if(u)lines[0]='Ataque '+roll+' + '+s.vel+' (Velocidade)'+(s.atkP?' '+signed(s.atkP):'')+' = '+(roll+at)+' · '+(roll+at)+' − '+dp+' = '+p+' p'
  lines.push('Defesa '+(s.def===0?'fixa '+s.fixed:'11'+(s.def===6?'':' + '+s.defAttr)+(tech?' + '+s.drank:'')+(arm?' + '+Math.floor(arm/2):''))+(s.dextra?' '+signed(s.dextra):'')+(s.def||s.dextra?' = '+dp:''))
  if(j){
- let clash=tech&&s.mit>0,available=Math.max(0,force-(tech?s.mit:0))
- lines.push('Força '+s.base+' + '+bonusA+' (atributo)'+(s.extra?' '+signed(s.extra):'')+' = '+force+(tech?' • excedente '+force+' − '+s.mit+' = '+available:''))
+ let clash=tech&&resistance(s)>0,available=Math.max(0,force-(tech?resistance(s):0))
+ lines.push('Força '+s.base+' + '+bonusA+' (atributo)'+(s.extra?' '+signed(s.extra):'')+' = '+force+(tech?' • excedente '+force+' − '+resistance(s)+' = '+available:''))
  mod=signed(p*2)+'% de dano'
  if(control){label='Força declarada';damage=force;mod='Imobilização';notes.push(p<0?'Potência negativa. O alvo pode se libertar ao tentar.':'Controle sem dano direto. O narrador resolve a resistência.');category=3;applied=false}
  else{damage=clash?adjust(available,p):Math.max(0,adjust(s.base,p)+bonusA+s.extra);if(!available)damage=0;lines.push(damageLine(s,p,clash,available,bonusA,damage));lethal=s.rank>=5&&available>400
@@ -143,7 +152,7 @@ if(e){
  let plus=b&&s.applyStr?s.str*10:0,gear=b?armPoints[s.arm]:0,impact=b&&s.kind?0:5*p
  damage=Math.max(0,15+impact+gear+plus+s.extra)
  lines.push('15'+(impact?' + 5 × '+p:'')+(gear?' + '+gear+' (Arm. Rank '+ranks[s.arm-1]+')':'')+(plus?' + '+plus+' (Força)':'')+(s.extra?' '+signed(s.extra):'')+' = '+damage+' HP')
- if(tech){damage=Math.max(0,damage-s.mit);lines.push('Após resistência de '+s.mit+': '+damage+' HP')}
+ if(tech){damage=Math.max(0,damage-resistance(s));lines.push('Após resistência de '+resistance(s)+': '+damage+' HP')}
  mod=u?'Jūken':basicNames[s.kind]
  if(u&&damage){notes.push('−15 CH do alvo'+(p>=5?' • Interrompe técnicas e transformações. Impede portões por 1 turno.':'.'));if(!critical)category=3}
  }
@@ -176,7 +185,7 @@ return (clash?'Excedente '+v+'':'')+(clash?'':z)+sign(p*2)+'% = '+adjust(z,p)+(!
 function defLine(s,total){
 let tech=s.def>=3&&s.def<=5,prot=s.def===2?Math.floor(s.armor/2):0
 let f=s.def===0?s.fixed+' (total fixo)': '11 (base)'+(s.def===6?'':' + '+s.defAttr+' ('+(s.def===1?'Velocidade':s.def===2?'Força':s.def===4?'Taijutsu':'Ninjutsu')+')')+(tech?' + '+s.drank+' (Rank '+ranks[s.drank]+')':'')+(prot?' + '+prot+' (armadura)':'')
-return f+(s.dextra?sign(s.dextra)+' (ajuste)':'')+(s.def||s.dextra?' = '+total:'')+(tech?' | '+s.mit+' de resistência':s.def===2&&s.armor?' | '+s.armor*10+' de absorção':'')
+return f+(s.dextra?sign(s.dextra)+' (ajuste)':'')+(s.def||s.dextra?' = '+total:'')+(tech?' | '+resLine(s):s.def===2&&s.armor?' | '+s.armor*10+' de absorção':'')
 }
 function basicPost(s,r,index){
  let raw=(s.manual?s.sum:s.d1+s.d2)+r.at-r.dp
@@ -187,7 +196,7 @@ function basicPost(s,r,index){
  if(s.arm)line+=' + '+armPoints[s.arm]+' [Arm. Rank '+ranks[s.arm-1]+']'
  if(s.applyStr)line+=' + '+(10*s.str)+' [Força '+s.str+']'
  if(s.extra)line+=sign(s.extra)+' [Outros bônus]'
- let mit=(s.def===2?s.armor*10:0)+s.absorb+s.phys+(s.def>=3&&s.def<=5?s.mit:0)
+ let mit=(s.def===2?s.armor*10:0)+s.absorb+s.phys+(s.def>=3&&s.def<=5?resistance(s):0)
  if(mit)line+=sign(-mit)+' [Mitigação]'
  line+=' = '+r.damage+' Dano '+type
  if(r.ongoing)line+=' | '+(r.critical?3*r.p+'% de '+s.maxhp+' [HP máximo] = '+r.ongoing+' de hemorragia por turno':'03 [Base] × '+String(r.p).padStart(2,'0')+' [Potência] = '+String(r.ongoing).padStart(2,'0')+' de sangramento por turno')
@@ -204,17 +213,17 @@ if(!s.hit)return prefix+'Ataque evitado | Sem dano'
 if(s.mode===1)return basicPost(s,r,index)
 let j=s.mode===0,u=s.mode===2,rollLabel=roll+' (roll)',raw=roll+r.at-r.dp
 let f=rollLabel+(j?' + '+s.attr+' ('+arts[s.art]+') + '+s.rank+' (Rank '+ranks[s.rank]+')':u?' + '+s.vel+' (Velocidade)':' + '+s.str+' (Força)')+(s.atkP?sign(s.atkP)+' (ajuste)':'')+' − '+r.dp+' ('+(s.mine?'minha defesa':s.foe.trim()?'defesa de '+s.foe.trim():'defesa da NPC')+')'
-if(r.p==='—')return prefix+'Defesa absorveu o ataque | 0 HP'
+if(r.p==='—')return prefix+forceLine(s)+' de força | '+resLine(s)+' | 0 HP'
 f+=' = '+r.p+'p'+(!j&&raw<1?' (mínimo 1p)':'')
-if(j&&s.goal)return prefix+f+' | Imobilização | '+r.damage+' de força'
+if(j&&s.goal)return prefix+f+' | Imobilização | '+forceLine(s)+' de força'
 if(j){
- let b=s.auto?bonus(s.art,s.attr):0,clash=tech&&s.mit>0,v=Math.max(0,s.base+b+s.extra-(clash?s.mit:0))
+ let b=bonus(s.art,s.attr),clash=tech&&resistance(s)>0,v=Math.max(0,s.base+b+s.extra-(clash?resistance(s):0))
  let d=clash?adjust(v,r.p):Math.max(0,adjust(s.base,r.p)+b+s.extra)
- f+=' | '+signed(2*r.p)+'% | '+(clash?(s.base+b+s.extra)+' − '+s.mit+' = '+v+' | ':'')+damageLine(s,r.p,clash,v,b,d)
+ f+=' | '+signed(2*r.p)+'% | '+(clash?forceLine(s)+' de força | '+resLine(s)+' | '+(s.base+b+s.extra)+' − '+resistance(s)+' = '+v+' | ':'')+damageLine(s,r.p,clash,v,b,d)
  if(d!==r.damage)f+=' | Total '+r.damage+' HP'
 }else{
  let blunt=u||!s.kind
- f+=' | 15'+(blunt?' + 5 × '+r.p:'')+(!u&&s.applyStr&&s.str?' + '+s.str*10+' (Força)':'')+(s.extra?sign(s.extra):'')+(tech&&s.mit?' − '+s.mit+' (técnica)':'')
+ f+=' | 15'+(blunt?' + 5 × '+r.p:'')+(!u&&s.applyStr&&s.str?' + '+s.str*10+' (Força)':'')+(s.extra?sign(s.extra):'')+(tech&&resistance(s)?' − '+resistance(s)+' (técnica)':'')
  let miti=(s.def===2?s.armor*10:0)+s.absorb+(u?0:s.phys)
  f+=(miti?sign(-miti)+' (mitigação)':'')+' = '+r.damage+' HP'+(u&&r.damage?' | −15 CH':'')
 }
@@ -255,7 +264,8 @@ let error=valid(),r=compute(S),end=only(S)?String(r.dp):r.damage+(r.unit==='ST'?
 $('#err').textContent=error
 
 if($('#basicInfo'))$('#basicInfo').textContent='Armamento +'+armPoints[S.arm]+' · Força +'+(S.applyStr?S.str*10:0)+' de dano. O rank não altera a potência. Mínimo de 1 p.'
-if($('#bonus'))$('#bonus').textContent=(S.auto?'+'+bonus(S.art,S.attr)+' de atributo':'Sem bônus automático')+(S.goal?' · Força de controle':S.def>=3&&S.def<=5&&S.mit?' · Potência aplicada ao excedente':' · Bônus somados após a porcentagem')+(S.attr>5?' · Acima de 5, ajuste o extra manualmente.':'')
+if($('#bonus'))$('#bonus').textContent=forceLine(S)+' de força'+(S.attr>5?' · Acima de 5, informe o bônus em Bônus extra.':S.goal?' · Imobilização':S.def>=3&&S.def<=5&&resistance(S)?' · Potência sobre o excedente':' · No dano, o percentual incide só sobre a base.')
+if($('#resInfo'))$('#resInfo').textContent=resLine(S)+(S.defAttr>5&&S.def!==5?' · Acima de 5, informe o bônus no ajuste.':'')
 if($('#rollnote'))$('#rollnote').textContent=error?'':!S.hit?'Sem acerto':(!S.manual?'Soma dos dados: '+(S.d1+S.d2)+' · ':'')+(r.critical?'Crítico confirmado':r.unsure?'A soma não confirma o crítico. Confira os dados no Dattebayo.':'Use os resultados obtidos no Dattebayo.')
 if($('#att'))$('#att').innerHTML=k<3&&!error&&S.hit?tag('Ataque '+((S.manual?S.sum:S.d1+S.d2)+r.at)):''
 let power=only(S)?String(r.dp):r.p==='—'?'—':(r.unit==='ST'?r.p:signed(r.p))
@@ -272,9 +282,10 @@ return '<div class="listitem">'+btn('load:'+t+':'+i,badge(s.mine?'shield':['shee
 }
 function shelf(){return '<div class="box shelf"><div class="between titleline"><h2>Presets rápidos</h2>'+btn('tab:1','Ver todos','','quiet')+'</div>'+[...saved,...samples].slice(0,3).map((a,i)=>item(a,i<saved.length?i:i-saved.length,i<saved.length?'saved':'sample',true)).join('')+'</div>'}
 const guide=[
+['Bônus de técnicas','Para os níveis 0 a 5, Ninjutsu concede 0, 0, 50, 100, 150 e 200. Taijutsu concede 0, 0, 20, 50, 100 e 150. Para valores acima da tabela, informe o bônus completo no ajuste. Em presets antigos, confira se você já tinha incluído o bônus à mão.'],
 ['Meu ataque ou minha defesa?', 'Em Meu ataque, informe os seus dados e a defesa do alvo. Em Minha defesa, informe apenas a defesa. Ative o cálculo de dano recebido se souber os dados do adversário. No modelo Explosão, o nome descreve o jutsu. Para queimaduras e impactos adicionais, use Efeitos.'],
 ['Como ler a conta','Use depois do acerto. Insira o resultado do atacante no Dattebayo. Some os dois d10 e o atributo aplicável, além do rank se for uma técnica. Subtraia a defesa total. Em Total fixo, 14 já inclui o 11. Em Esquiva use Velocidade, em Bloqueio use Força. Se a defesa evitou todo o golpe, desmarque Acertou. O juiz dá a palavra final.'],
-['Jutsus e colisões','O rank dá +0 a +6 de E a S+. Ninjutsu ou Taijutsu entra em p, e o bônus tabelado entra na força se selecionado. Se a mesa usa força fechada, desligue esse bônus. A defesa por técnica soma 11, atributo e rank. Informe a resistência total já com bônus. Em acertos diretos, aplique 2% por ponto à base e some os bônus depois. Exemplo: 200 + 6% = 212, depois +150 = 362. Com resistência de técnica, o modificador incide só no excedente entre força total e resistência. Espaço-tempo usa Ninjutsu, com resistência informada. O modo Imobilização mostra força declarada, sem converter em dano. Resolva à parte Kekkaijutsu, choques entre ofensivas, elementos e outras exceções.'],
+['Jutsus e colisões','O rank dá +0 a +6 de E a S+. O atributo da técnica entra em p. O bônus de força de Ninjutsu ou Taijutsu é automático no ataque, na imobilização e na defesa por técnica. Digite a base sem o bônus. A defesa por técnica soma 11, atributo e rank. Bônus de Taijutsu não se aplicam aos golpes básicos nem ao Jūken básico. Em acertos diretos, aplique 2% por ponto à base e some os bônus depois. Exemplo: 200 + 6% = 212, depois +150 = 362. Com resistência de técnica, o modificador incide só no excedente entre força total e resistência. Espaço-tempo usa Ninjutsu, com resistência informada. O modo Imobilização mostra força declarada, sem converter em dano. Resolva à parte Kekkaijutsu, choques entre ofensivas, elementos e outras exceções.'],
 ['Custos e manutenção','Os valores de base e CH podem ser editados. A opção Manipulação aplica 20% ao custo de tabela. A manutenção de B ou superior custa 20% do custo por turno, e o gasto de 1 ST por uso ou manutenção de B+ é único no turno. A calculadora não desconta recursos da ficha.'],
 ['Ataques básicos e Jūken','Em Básico, escolha o armamento. O bônus fixo por rank é 0 (E), 10 (D), 20 (C), 40 (B), 60 (A) ou 85 (S). Use Outros bônus somente para valores adicionais. Básicos, Jūken e efeitos secundários usam no mínimo 1 p, mesmo se a subtração der zero. Nos jutsus, valores negativos reduzem o dano. Contundente soma 15 + 5 × p. Corte soma 15 e registra o sangramento separadamente. Força pode acrescentar 10 por ponto ao dano básico. No Jūken, a Velocidade entra na soma do ataque. Com 12 nos dados e Velocidade 3, o ataque é 15. Contra defesa 14, sobra 1 p. Cada acerto tira 15 CH e com 5 p ou mais há interrupção. Para uma sequência, registre cada acerto e troque só os dados.'],
 ['Críticos e ferimentos','Um 10 em qualquer dado indica crítico no padrão. Se a soma for ambígua, confirme manualmente. Para efeitos contínuos, HP por turno fica separado do impacto. No modo Efeitos, informe o p já apurado. Explosão soma impacto e queimadura. Um crítico com queimadura usa grau 3. A gravidade usa o HP restante, com faixas ≥70%, ≥40%, ≥10% e abaixo de 10%. O narrador define o local e as consequências.'],
@@ -301,7 +312,7 @@ if(el.type==='text')S[k]=el.value;
 if(k==='sum'||k==='crit'){S.confirmCrit=0;let c=$('[data-k=confirmCrit]');if(c)c.value='0'}
 if(k==='rank'){S.base=bases[S.rank];price()}
 if(k==='manip')price()
-if(k==='def'||k==='drank'||k==='defAttr')S.mit=S.def===5?0:bases[S.drank]+bonus(S.def===4,S.defAttr)
+if(k==='def'||k==='drank'){S.defBase=S.def===5?0:bases[S.drank];S.dbOn=0}
 if(el.tagName==='SELECT'||k==='manip'||k==='incoming')refresh();else update()
 }
 main.addEventListener('focusin',e=>{if(e.target.type==='number')e.target.select()})
@@ -326,7 +337,7 @@ case 'manual':if(!S.manual){if(S.d1>0&&S.d2>0){S.sum=S.d1+S.d2;S.confirmCrit=Mat
 
 case 'mode':{if(+k===S.mode)break;batch='';active='';if(+k===4||S.mode===4)S.base=bases[S.rank];S.title='';S.mode=+k;S.confirmCrit=0;S.grade=1;S.extra=0;price();refresh();draw();break}
 case 'reset':batch='';S=S.mine?selfDef():{...def};active='';draw();say('Valores iniciais restaurados');break
-case 'baseDef':S.mit=bases[S.drank]+bonus(S.def===4,S.defAttr);refresh();break
+
 case 'batchcopy':copy(batchText);break
 case 'copy':copy(last);break
 case 'result':$('#res').scrollIntoView({behavior:'smooth'});break
