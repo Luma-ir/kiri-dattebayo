@@ -18,7 +18,8 @@ label,.label{display:block;font-size:14px;color:var(--mut);font-weight:700}input
 @media(max-width:800px){.heading>div.group{gap:3px}.dice label input[type=number]{width:52px}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.three>:first-child:nth-last-child(3){grid-column:auto}.grid.three label:first-child:has(select){grid-column:1/-1}.three:has(label:first-child select){grid-template-columns:repeat(2,minmax(0,1fr))}.actions button{padding-inline:11px}.tabs button{padding:9px 5px}.grid:not(.three) label select{font-size:14px}.heading h1{overflow-wrap:normal}}
 @media(max-width:450px){.grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}.three>:first-child:nth-last-child(3){grid-column:1/-1}.heading{gap:12px}.heading>div.group{width:100%;justify-content:space-between}}
  .roles{display:flex;background:var(--soft);border-radius:16px;padding:5px;gap:4px}.roles button{flex:1;color:var(--mut);font-size:16px}.roles .chosen{background:var(--solid);color:white}.roles button:nth-child(2).chosen{background:#265888}.switchline{margin-top:12px}.section p{margin-top:9px}.math b{line-height:1.65;margin-top:5px}.inside .actions{margin-top:15px}#explain div{font-size:14px;margin:5px 0;color:var(--mut)}.section input[type=text]{font-weight:400}#att{white-space:nowrap} @media(max-width:500px){.roles button{font-size:14px;padding:11px 3px}.section h2{font-size:17px}.section .quiet{font-size:12px;padding:4px}.section .badge{width:30px;height:30px}.section .row{gap:6px}.roles button{gap:4px}}
-.math b,#batchout .math div{white-space:pre-line;overflow-wrap:anywhere}#batchout .math div{padding-block:6px;border-top:1px solid var(--edge)}#basicInfo{margin-top:6px}</style></head><body><div class="wrap"><header><div class="brand row"><svg width="42" height="42" viewBox="0 0 44 44"><rect width="44" height="44" rx="14" fill="#103f36"/><g fill="#a4f3d2" id="mark"><path d="M22 4Q20 12 13 16L20 19Q24 15 31 15Z"/></g><use href="#mark" transform="rotate(90 22 22)"/><use href="#mark" transform="rotate(180 22 22)"/><use href="#mark" transform="rotate(270 22 22)"/><circle cx="22" cy="22" r="3.3" fill="white"/></svg>Kiri<small>Dattebayo</small></div><nav></nav><div class="row tools"></div></header><div id="alert"></div><main></main><footer>Kiri · Ferramenta independente para o Dattebayo RPG</footer></div>
+.math b,#batchout .math div{white-space:pre-line;overflow-wrap:anywhere}#batchout .math div{padding-block:6px;border-top:1px solid var(--edge)}#basicInfo{margin-top:6px}.phases{display:flex;gap:6px;margin:13px 0 9px;border-bottom:1px solid var(--edge)}.phases button{flex:1;color:var(--mut);border-radius:0;padding:10px 1px;font-size:14px;border-bottom:3px solid transparent}.phases .on{color:var(--text);border-color:var(--accent)}.scape.negative{background:#481424}.negative h2,.negative .power span{color:#ffe3df}.negative .chip{background:#ffd7cb;color:#76152b}
+</style></head><body><div class="wrap"><header><div class="brand row"><svg width="42" height="42" viewBox="0 0 44 44"><rect width="44" height="44" rx="14" fill="#103f36"/><g fill="#a4f3d2" id="mark"><path d="M22 4Q20 12 13 16L20 19Q24 15 31 15Z"/></g><use href="#mark" transform="rotate(90 22 22)"/><use href="#mark" transform="rotate(180 22 22)"/><use href="#mark" transform="rotate(270 22 22)"/><circle cx="22" cy="22" r="3.3" fill="white"/></svg>Kiri<small>Dattebayo</small></div><nav></nav><div class="row tools"></div></header><div id="alert"></div><main></main><footer>Kiri · Ferramenta independente para o Dattebayo RPG</footer></div>
 <dialog></dialog><div id="toast" role="status" hidden></div><input type="file" id="file" accept=".json,application/json" hidden>
 <script>
 'use strict'
@@ -55,16 +56,18 @@ if(j<3) for(let i=0;i<7;i++)s+='<ellipse cx="'+(120+r()*380)+'" cy="'+(110+j*30+
 }
 return s+'<g fill="#103b35" transform="translate(375 80)"><path d="M-46 0Q0 9 46 0L41 8Q0 15-41 8ZM-35 11H35V15H-35ZM-39 21H39V25H-39ZM-26 12H-20L-23 73H-31ZM26 12H20L23 73H31ZM-3 13H3V23H-3Z"/><path d="M-25 29Q0 42 25 29" fill="none" stroke="#103b35" stroke-width="1.5"/><path d="M-16 33l3 8-4 3zm15 3 2 9-3 3zm15-2 3 7-3 4z"/></g><path fill="#103b35" d="M261 53q8-1 12 3 3-7 13-8-8 4-12 12-4-5-13-7M298 37q7-1 9 2 2-5 10-6-8 4-9 9zM281 68q6-1 8 1 1-4 7-4l-7 7Z"/><rect width="500" height="210" fill="url(#veil)"/><rect width="500" height="210" filter="url(#grain)" opacity=".085"/></svg>'}
 const art=mountains()
+const reds={'0c3834':'481424','1f7569':'ab3445','b3edc9':'ffc1a2','092f2b':'360b18','093d37':'701931','7ebfac':'eb877c','448e82':'bb4951','1b645d':'842436','0a3532':'3f0e21','103b35':'3a101d','ffebbc':'ffe8c9','e2ffdc':'ffe1ca'}
+const redArt=art.replace(/#([a-f0-9]{6})/gi,(c,k)=>reds[k]?'#'+reds[k]:c)
 const ranks=['E','D','C','B','A','S','S+'],bases=[0,30,100,200,400,800,1200],costs=[0,10,40,80,200,400,600],types=['Jutsu','Básico','Jūken','Efeitos','Genjutsu'],defenses=['Total fixo','Esquiva','Bloqueio','Ninjutsu','Taijutsu','Espaço-tempo','Sem bônus'],arts=['Ninjutsu','Taijutsu'],effects=['Explosão','Queimadura','Sangramento','Sufocamento'],bonus=(a,n)=>(a?[0,0,20,50,100,150]:[0,0,50,100,150,200])[n]??0
 const armPoints=[0,0,10,20,40,60,85],armOptions=armPoints.map((x,i)=>i?'Rank '+ranks[i-1]+' (+'+x+')':'Sem armamento')
 const basicNames=['Contundente','Perfurante','Cortante']
 const defBonus=s=>s.def===3||s.def===4?bonus(s.def===4,s.defAttr):0
-const resistance=s=>s.def===5?s.defBase:Math.max(0,s.defBase+defBonus(s)+s.dbOn)
-const resLine=s=>s.def===5?resistance(s)+' de resistência':s.defBase+' + '+defBonus(s)+' ('+arts[Number(s.def===4)]+' '+s.defAttr+')'+(s.dbOn?sign(s.dbOn)+' (extra)':'')+' = '+resistance(s)+' de resistência'
+const resistance=s=>s.def===0?s.oppRes:s.def===5?s.defBase:Math.max(0,s.defBase+defBonus(s)+s.dbOn)
+const resLine=s=>!s.def||s.def===5?resistance(s)+' de resistência':s.defBase+' + '+defBonus(s)+' ('+arts[Number(s.def===4)]+' '+s.defAttr+')'+(s.dbOn?sign(s.dbOn)+' (extra)':'')+' = '+resistance(s)+' de resistência'
 const forceLine=s=>s.base+' + '+bonus(s.art,s.attr)+' ('+arts[s.art]+' '+s.attr+')'+(s.extra?sign(s.extra)+' (extra)':'')+' = '+Math.max(0,s.base+bonus(s.art,s.attr)+s.extra)
-const def={arm:0,mine:false,incoming:false,title:'',foe:'',mode:0,d1:6,d2:4,manual:true,sum:10,confirmCrit:0,hit:true,crit:10,art:0,rank:3,attr:4,goal:0,base:200,extra:0,atkP:0,cost:80,manip:false,def:0,fixed:14,defAttr:3,drank:3,dextra:0,defBase:200,dbOn:0,armor:0,absorb:0,phys:0,kind:0,str:2,vel:2,applyStr:true,element:0,effect:0,grade:1,turns:1,st:4,effP:3,hp:400,maxhp:400,kai:0,gp:0,gr:2,gen:3,nonlethal:false}
+const def={resolve:false,oppRes:0,oppForce:-1,oppAtk:-1,oppBase:-1,detailed:false,arm:0,mine:false,incoming:false,title:'',foe:'',mode:0,d1:6,d2:4,manual:true,sum:10,confirmCrit:0,hit:true,crit:10,art:0,rank:3,attr:4,goal:0,base:200,extra:0,atkP:0,cost:80,manip:false,def:0,fixed:14,defAttr:3,drank:3,dextra:0,defBase:200,dbOn:0,armor:0,absorb:0,phys:0,kind:0,str:2,vel:2,applyStr:true,element:0,effect:0,grade:1,turns:1,st:4,effP:3,hp:400,maxhp:400,kai:0,gp:0,gr:2,gen:3,nonlethal:false}
 let batch='',batchText='';let S={...def},saved=[],log=[],tab=0,dark=false,last='',active='',timer
-const samples=[['Shikigami no Mai',{manip:true,cost:100,goal:1}],['Jūken de Luna',{mode:2,d1:7,d2:6,sum:13}],['Katon contra barreira',{d1:3,d2:2,sum:5,def:3,defAttr:4,defBase:200,attr:5,base:400,rank:4,cost:200,element:1}],['Golpe contundente',{mode:1}],['Perfurante • Rank C',{mode:1,kind:1,arm:3,str:3,sum:2,d1:1,d2:1}],['Explosão média',{mode:3,grade:2}],['Genjutsu • Kai',{mode:4}],['Explosão',{title:'Explosão'}],['Taijutsu • Rank B',{art:1,attr:4}],['Barreira de papel',{title:'Barreira de papel',mine:true,def:3,defAttr:4,defBase:200}]].map(([name,o])=>({name,s:{...def,...o}}))
+const samples=[['Shikigami no Mai',{manip:true,cost:100,goal:1}],['Jūken de Luna',{mode:2,d1:7,d2:6,sum:13}],['Katon contra barreira',{resolve:true,d1:3,d2:2,sum:5,def:3,defAttr:4,defBase:200,attr:5,base:400,rank:4,cost:200,element:1}],['Golpe contundente',{mode:1}],['Perfurante • Rank C',{mode:1,kind:1,arm:3,str:3,sum:2,d1:1,d2:1}],['Explosão média',{mode:3,grade:2}],['Genjutsu • Kai',{mode:4}],['Explosão',{title:'Explosão',sum:11}],['Colisão • 51 HP',{title:'Explosão',sum:11,resolve:true,oppRes:300,fixed:17}],['Taijutsu • Rank B',{art:1,attr:4}],['Barreira de papel',{title:'Barreira de papel',mine:true,def:3,defAttr:4,defBase:200}]].map(([name,o])=>({name,s:{...def,...o}}))
 function safe(o){let v={...def};for(let k of Object.keys(v)){if(typeof v[k]==='string'){if(typeof o?.[k]==='string')v[k]=o[k].slice(0,55)}else if(typeof v[k]==='boolean'){if(typeof o?.[k]==='boolean')v[k]=o[k]}else if(Number.isSafeInteger(o?.[k])&&Math.abs(o[k])<=999999)v[k]=o[k]}
 for(let [k,m] of Object.entries({mode:4,art:1,goal:1,def:6,rank:6,drank:6,arm:6,kind:2,element:3,effect:3,kai:2,gr:6,armor:5,confirmCrit:2}))if(v[k]<0||v[k]>m)v[k]=def[k];v.effP=Math.max(1,v.effP)
 if(o&&o.defBase===undefined){
@@ -81,7 +84,7 @@ try{let x=JSON.parse(localStorage.kiriOther||'null');if(x&&x.mine!==S.mine)other
 function persist(){try{localStorage.kiriOther=JSON.stringify(other);localStorage.kiriV1=JSON.stringify({s:S,saved,log,dark,active})}catch{fail()}}
 function say(t){let el=$('#toast');el.hidden=false;el.textContent=t;clearTimeout(timer);timer=setTimeout(()=>el.hidden=true,2900)}
 const signed=x=>(x>0?'+':'')+x
-const num=(k,t,min=0,max=99999,step=false)=>'<label>'+(step?'<div class="step">'+btn('sub:'+k,'−','','','Diminuir '+t):'')+'<input aria-label="'+t+'" required inputmode="'+(min<0?'text':'numeric')+'" type="number" min="'+min+'" max="'+max+'" data-k="'+k+'" value="'+((k==='d1'||k==='d2')&&!S[k]?'':S[k])+'">'+(step?btn('add:'+k,'+','','','Aumentar '+t)+'</div>':'')+'</label>'
+const num=(k,t,min=0,max=99999,step=false)=>'<label>'+(step?'<div class="step">'+btn('sub:'+k,'−','','','Diminuir '+t):'')+'<input aria-label="'+t+'" required inputmode="'+(min<0?'text':'numeric')+'" type="number" min="'+min+'" max="'+max+'" data-k="'+k+'" value="'+(k.startsWith('opp')&&S[k]<0?'':(k==='d1'||k==='d2')&&!S[k]?'':S[k])+'">'+(step?btn('add:'+k,'+','','','Aumentar '+t)+'</div>':'')+'</label>'
 const n=(k,t,min=0,max=99999,step=false)=>'<div><span class="label">'+t+'</span>'+num(k,t,min,max,step).replace('<label>','').replace('</label>','')+'</div>'
 const stat=(k,t)=>n(k,t,0,12,true)
 const sel=(k,t,a)=>'<label>'+t+'<select data-k="'+k+'">'+a.map((x,i)=>'<option value="'+i+'" '+(i===S[k]?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'
@@ -90,7 +93,15 @@ const grid=(s,c='')=>'<div class="grid '+c+'">'+s+'</div>', opts=(t,s,id)=>'<det
 const title=(t,i,c='',end='')=>'<div class="between"><div class="row">'+badge(i,c)+'<h2>'+t+'</h2></div>'+end+'</div>'
 const tag=t=>'<span class="tag">'+t+'</span>'
 const only=s=>s.mine&&!s.incoming
-const actionName=s=>s.title.trim()||(only(s)?'Defesa':s.mode===3?effects[s.effect]:s.mode===1?basicNames[s.kind]:s.mode===0&&s.goal?'Imobilização':types[s.mode])
+const decl=s=>only(s)||!s.mine&&s.mode<3&&!s.resolve
+const quick=s=>s.mine&&s.incoming&&!s.detailed
+const shield=s=>!s.def||s.def>=3&&s.def<=5?resistance(s):0
+function effective(s){
+ if(!quick(s))return s
+ let base=shield(s)?s.oppForce:s.oppBase
+ return {...s,mode:0,manual:true,sum:s.oppAtk,attr:0,rank:0,base,extra:s.oppForce-base,art:0,atkP:0,goal:0,element:3,crit:99999,confirmCrit:0}
+}
+const actionName=s=>s.mine&&s.incoming?'Ataque recebido':s.title.trim()||(only(s)?'Defesa':s.mode===3?effects[s.effect]:s.mode===1?basicNames[s.kind]:s.mode===0&&s.goal?'Imobilização':types[s.mode])
 function named(k,t,ph){return '<label>'+t+'<input type="text" data-k="'+k+'" maxlength="55" placeholder="'+esc(ph)+'" value="'+esc(S[k])+'"></label>'}
 function fields(){
 let s=S,m=s.mode,j=m===0,g=m===4,e=m===3,b=m===1,u=m===2
@@ -101,13 +112,17 @@ b?grid(sel('kind','Tipo de golpe',basicNames)+sel('arm','Armamento',armOptions)+
 u?grid(stat('vel','Velocidade')+n('extra','Dano extra',-9999))+'<p class="small" style="margin-top:10px">Ignora resistência de Força e causa 15 de dano ao chakra por acerto.</p>':
 e?grid(sel('effect','Efeito',effects)+(s.effect===3?n('st','Vigor atual',0,100):n('effP','Potência (mín. 1)',1,100,true))+(s.effect<2?sel('grade',s.effect?'Grau':'Tamanho',s.effect?['Selecione','1º grau','2º grau','3º grau']:['Selecione','Pequena','Média','Grande']):n('turns','Turnos',1,100,true)),'three')+(s.effect!==3?sel('confirmCrit','Crítico',['Não','Sim']):''):
 grid(sel('rank','Rank',ranks)+stat('gen','Genjutsu')+n('base','Dano base'),'three')+grid(sel('kai','Resposta',['Kai após detecção','Sem Kai','Interferência externa'])+sel('gr','Rank máximo do alvo',ranks)+n('gp','Potência arbitrada',-100,100,true))+'<p class="small">Informe a potência final do juiz. O bônus do atributo é mostrado à parte.</p>'
-let d=sel('def','Defesa',defenses)+(s.def===0?n('fixed','Total com o 11',0,999):s.def===6?'':stat('defAttr',s.def===1?'Velocidade':s.def===2?'Força':s.def===4?'Taijutsu':'Ninjutsu'))+(s.def>=3&&s.def<=5?sel('drank','Rank defensivo',ranks):'')
-let eq=grid((only(s)?'':n('atkP','Bônus de p · ataque',-100,100))+n('dextra','Bônus de p · defesa',-100,100)+(s.def===2?sel('armor','Armadura',['Nenhuma','D','C','B','A','S']):'')+(only(s)?'':n('absorb','Absorção extra')+(!u?n('phys','Resistência física',-10,999):'')+n('crit','Crítico a partir de',2,10,true)))
-let defense='<div class="section">'+title(s.mine?'Minha defesa':'Defesa do alvo','shield','blue',only(s)?'':tick('hit',s.mine?'Fui atingido':'Acertei'))+grid(d,s.def>=3?'three':'')+(s.def>=3&&s.def<=5?grid(n('defBase',s.def===5?'Resistência total':'Resistência base')+(s.def===5?'':n('dbOn','Ajuste de resistência',-9999)))+'<div class="tip" id="resInfo"></div>':'')+(only(s)?eq:opts('Ajustes de potência e mitigação',eq,'mods'))+'</div>'
-let top='<div class="section"><div class="roles">'+btn('side:0','Meu ataque','sword',s.mine?'':'chosen')+btn('side:1','Minha defesa','shield',s.mine?'chosen':'')+'</div>'+(s.mine?'<div class="switchline">'+tick('incoming','Calcular também o dano recebido')+'</div>':'')+grid(named('title','Nome no post',only(s)?'Ex. Barreira de papel':'Ex. Explosão')+(only(s)?'':named('foe',s.mine?'Atacante':'Alvo',s.mine?'Adversário':'NPC')))+(only(s)?'<p class="small">A defesa usa a base 11. Só o atacante informa os dados.</p>':'')+'</div>'
-let attack='<div class="section">'+title(s.mine?'Ataque recebido':'Meu ataque','sword','coral','<span id="att"></span>')+'<div class="tabs">'+types.map((t,i)=>btn('mode:'+i,t,'',i===m?'sel':'')).join('')+'</div>'+a+'</div>'
+let d=sel('def','Defesa',defenses)+(s.def===0?n('fixed','Defesa total (inclui 11)',0,999)+n('oppRes','Resistência total'):s.def===6?'':stat('defAttr',s.def===1?'Velocidade':s.def===2?'Força':s.def===4?'Taijutsu':'Ninjutsu'))+(s.def>=3&&s.def<=5?sel('drank','Rank defensivo',ranks):'')
+let eq=grid((only(s)||quick(s)?'':n('atkP','Bônus de p · ataque',-100,100))+n('dextra','Bônus de p · defesa',-100,100)+(s.def===2?sel('armor','Armadura',['Nenhuma','D','C','B','A','S']):'')+(only(s)||quick(s)?'':n('absorb','Absorção extra')+(!u||quick(s)?n('phys','Resistência física',-10,999):'')+(quick(s)?'':n('crit','Crítico a partir de',2,10,true))))
+let defense='<div class="section">'+title(s.mine?'Minha defesa':'Defesa do adversário','shield','blue',only(s)?'':tick('hit',s.mine?'Fui atingido':'Acertei'))+grid(d,s.def===0||s.def>=3?'three':'')+(!s.def?'<p class="small">Confira a defesa do post (14 no exemplo de NPC). Sem barreira, deixe a resistência em zero.</p>':'')+(s.def>=3&&s.def<=5?grid(n('defBase',s.def===5?'Resistência total':'Resistência base')+(s.def===5?'':n('dbOn','Ajuste de resistência',-9999)))+'<div class="tip" id="resInfo"></div>':'')+(only(s)?eq:opts('Ajustes de potência e mitigação',eq,'mods'))+'</div>'
+let stage=s.mine||m<3,first=decl(s)
+let top='<div class="section"><div class="roles">'+btn('side:0','Meu ataque','sword',s.mine?'':'chosen')+btn('side:1','Minha defesa','shield',s.mine?'chosen':'')+'</div>'+(stage?'<div class="phases">'+btn('phase:0','1 · Meu post','',first?'on':'')+btn('phase:1','2 · Resolver turno','',first?'':'on')+'</div><p class="small">'+(first?'Declare sua '+(s.mine?'defesa sem rolar dados.':'ofensiva com os dados do Dattebayo.')+' Resolva quando o adversário responder.':'Use os valores dos dois posts após a decisão sobre o acerto.')+'</p>':'')+grid(named('title','Nome no post',s.mine?'Ex. Barreira':'Ex. Explosão')+(first?'':named('foe',s.mine?'Atacante':'Alvo','Adversário')))+(only(s)?'<p class="small">A defesa usa a base 11. Só o atacante informa os dados.</p>':'')+'</div>'
+let attack='<div class="section">'+title(s.mine?'Detalhes do ataque':'Meu ataque','sword','coral','<span id="att"></span>')+'<div class="tabs">'+types.map((t,i)=>btn('mode:'+i,t,'',i===m?'sel':'')).join('')+'</div>'+a+'</div>'
 let life='<div class="section">'+opts(s.mine?'Minha vida e ferimentos':'Vida do alvo e ferimentos',grid(n('hp','HP atual')+n('maxhp','HP máximo',1))+tick('nonlethal','Combate não letal'),'life')+'</div>'
-return '<div class="box">'+top+(only(s)?defense:((s.mine&&!g&&!e?defense:'')+(e||g?'':rolls)+attack+(s.mine||g||e?'':defense)+life))+'<div id="err" class="error"></div><div id="mob"></div></div>'
+let opponent='<div class="section">'+title('Ataque do adversário','sword','coral')+tick('detailed','Detalhar ataque, dados e efeitos')+(quick(s)&&s.hit?grid(n('oppAtk','Potência ofensiva')+n('oppForce','Força total')+(!shield(s)?n('oppBase','Base sem bônus'):''))+'<p class="small">Totais de um jutsu de dano direto.'+(!shield(s)?' Sem colisão, o modificador incide na base.':'')+' Para outros ataques ou críticos, use o detalhamento.</p>':'')+'</div>'
+let own=only(s)?defense:rolls+attack+opts('Ajustes do ataque',grid(n('atkP','Bônus de p · ataque',-100,100)+n('crit','Crítico a partir de',2,10,true)),'atkmods')
+let full=(e||g?'':rolls)+attack
+return '<div class="box">'+top+(first?own:s.mine?(quick(s)?defense+opponent:((e||g?'':defense)+opponent+full))+life:full+(e||g?'':defense)+life)+'<div id="err" class="error"></div><div id="mob"></div></div>'
 }
 
 function compute(s){
@@ -115,7 +130,7 @@ let m=s.mode,j=m===0,b=m===1,u=m===2,e=m===3,g=m===4,tech=s.def>=3&&s.def<=5
 let roll=s.manual?s.sum:s.d1+s.d2,critical=e?s.confirmCrit===1:g?false:s.manual?(roll>2*(s.crit-1)||roll>s.crit&&s.confirmCrit===1):Math.max(s.d1,s.d2)>=s.crit
 let unsure=!e&&!g&&s.manual&&!s.confirmCrit&&roll>s.crit&&roll<=2*(s.crit-1)
 let arm=s.def===2?s.armor:0,dp=s.def===0?s.fixed:11+(s.def===6?0:s.defAttr)+(tech?s.drank:0)+Math.floor(arm/2)
-dp+=s.dextra
+dp+=s.dextra;if(!s.def&&s.oppRes>0)tech=true
 if(only(s))return {p:dp,heading:'Minha defesa',mod:defenses[s.def],label:'Defesa total',damage:dp,second:tech?'Resistência':'Absorção da armadura',val:tech?resistance(s):arm*10,dp,lines:[defLine(s,dp)],notes:[]}
 let at=(j?s.attr+s.rank:b?s.str:s.vel)+s.atkP,raw=roll+at-dp,p=j?raw:Math.max(1,raw),lines=[],notes=[],damage=0,ongoing=0,applied=true,mod='',dealt='',heading='Potência final',label='Dano imediato',second='Defesa total',val=dp
 let category=j?s.element:u?2:b?(s.kind?2:0):3,grade=s.grade,delivery=0,miss=false,lethal=false,control=j&&s.goal===1
@@ -196,7 +211,7 @@ function basicPost(s,r,index){
  if(s.arm)line+=' + '+armPoints[s.arm]+' [Arm. Rank '+ranks[s.arm-1]+']'
  if(s.applyStr)line+=' + '+(10*s.str)+' [Força '+s.str+']'
  if(s.extra)line+=sign(s.extra)+' [Outros bônus]'
- let mit=(s.def===2?s.armor*10:0)+s.absorb+s.phys+(s.def>=3&&s.def<=5?resistance(s):0)
+ let mit=(s.def===2?s.armor*10:0)+s.absorb+s.phys+shield(s)
  if(mit)line+=sign(-mit)+' [Mitigação]'
  line+=' = '+r.damage+' Dano '+type
  if(r.ongoing)line+=' | '+(r.critical?3*r.p+'% de '+s.maxhp+' [HP máximo] = '+r.ongoing+' de hemorragia por turno':'03 [Base] × '+String(r.p).padStart(2,'0')+' [Potência] = '+String(r.ongoing).padStart(2,'0')+' de sangramento por turno')
@@ -205,7 +220,7 @@ function basicPost(s,r,index){
  return (s.mine?'Dano recebido • '+(s.foe.trim()||'Adversário')+'\n':'')+(s.title.trim()?s.title.trim()+' • ':'')+line+'\n'+p
 }
 function post(s,r,index){
-let prefix=actionName(s)+': ',roll=s.manual?s.sum:s.d1+s.d2,tech=s.def>=3&&s.def<=5
+let prefix=actionName(s)+': ',roll=s.manual?s.sum:s.d1+s.d2,tech=shield(s)>0||s.def>=3&&s.def<=5
 if(only(s))return prefix+defLine(s,r.dp)
 if(s.mine)prefix='Dano recebido • '+(s.foe.trim()||'Adversário')+' • '+prefix
 if(s.mode>=3)return prefix+r.lines.filter(x=>!x.startsWith('HP ')).join(' | ')+' | '+(s.mode===4?r.mod+' | ':'')+r.damage+(r.unit==='ST'?' ST':' HP')+(r.critical?' | Crítico':'')
@@ -229,12 +244,64 @@ if(j){
 }
 return prefix+f+(r.critical?' | Crítico':'')+(r.notes.find(t=>t.startsWith('−')&&t.includes('HP por turno'))?' | '+r.notes.find(t=>t.includes('HP por turno')).split(',')[0]:'')
 }
+function declaration(s,index){
+ let j=s.mode===0,u=s.mode===2,roll=s.manual?s.sum:s.d1+s.d2
+ let r={unit:'',notes:[],lines:[]}
+ if(s.mine){
+  r=compute({...s,incoming:false})
+  let tech=s.def>=3&&s.def<=5
+  r.heading='Minha defesa · total'
+  r.label=tech||!s.def?'Resistência':'Absorção'
+  r.damage=tech||!s.def?shield(s):s.def===2?10*s.armor:0
+  r.second='Defesa total';r.val=r.dp
+  r.lines=[(s.title.trim()||(tech?'Barreira':defenses[s.def]))+(tech?' — Rank '+ranks[s.drank]:'')]
+  if(tech||!s.def)r.lines.push('Resistência: '+resLine(s).replace(' + ',' (Base) + ').replace(' de resistência','')+'.')
+  r.lines.push('Defesa: '+defLine(s,r.dp).split(' | ')[0].replace('(base)','(Base)')+'.')
+  if(s.def===2&&s.armor)r.lines.push('Absorção: '+r.damage+'.')
+ }else{
+  let attr=j?s.attr:u?s.vel:s.str,style=j?arts[s.art]:u?'Velocidade':'Força'
+  r.at=attr+(j?s.rank:0)+s.atkP;r.p=roll+r.at
+  r.heading='Potência ofensiva';r.mod=j?'Rank '+ranks[s.rank]:types[s.mode]
+  r.label=j?'Força':'Base + bônus';r.second=j?'Custo':'Atributo';r.val=j?s.cost+' CH':style+' '+attr
+  r.damage=j?Math.max(0,s.base+bonus(s.art,s.attr)+s.extra):15+(u?0:armPoints[s.arm]+(s.applyStr?s.str*10:0))+s.extra
+  r.lines=[actionName(s)+(index?' '+index:'')+(j?' — Rank '+ranks[s.rank]:'')]
+  if(j)r.lines.push('Força: '+forceLine(s).replace(' + ',' (Base) + ')+'.')
+  else r.lines.push('Base: 15 ('+(u?'Jūken':basicNames[s.kind])+')'+(!u&&s.arm?' + '+armPoints[s.arm]+' (Arm. Rank '+ranks[s.arm-1]+')':'')+(!u&&s.applyStr?' + '+10*s.str+' (Força '+s.str+')':'')+(s.extra?sign(s.extra):'')+' = '+r.damage+'. '+(u||!s.kind?'Acrescentar 5 × p após o acerto.':'Sangramento a calcular após o acerto.'))
+  r.lines.push('Potência ofensiva: '+roll+' (Roll) + '+attr+' ('+style+')'+(j?' + '+s.rank+' (Rank '+ranks[s.rank]+')':'')+(s.atkP?sign(s.atkP)+' (ajuste)':'')+' = '+r.p+'.')
+  r.critical=s.manual?s.confirmCrit===1||roll>2*(s.crit-1):Math.max(s.d1,s.d2)>=s.crit
+  r.unsure=s.manual&&!s.confirmCrit&&!r.critical&&roll>s.crit
+  if(r.critical)r.lines.push('Crítico indicado nos dados.')
+ }
+ r.text=r.lines.join('\n');return r
+}
+function result(s){
+ if(decl(s))return declaration(s)
+ let x=effective(s),r=compute(x)
+ r.text=post(x,r)
+ if(!x.mode&&x.hit&&!x.goal){
+  let a=(x.manual?x.sum:x.d1+x.d2)+r.at,v=shield(x),f=x.base+bonus(x.art,x.attr)+x.extra,h=Math.max(0,f-v)
+  let lines=[(x.mine?'Ataque recebido':actionName(x))+(x.foe.trim()?' · '+x.foe.trim():'')]
+  if(r.p!=='—')lines.push('Potência: '+a+' − '+r.dp+' = '+r.p+'p ('+signed(2*r.p)+'%).')
+  if(v)lines.push('Excedente: '+f+' − '+v+' = '+h+'.')
+  if(!h)lines.push('Dano final: 0 HP.')
+  else{
+   let d=v?adjust(h,r.p):Math.max(0,adjust(x.base,r.p)+f-x.base)
+   lines.push((r.damage===d?'Dano final':'Dano da técnica')+': '+damageLine(x,r.p,!!v,h,bonus(x.art,x.attr),d).replace(/^Excedente /,'').replace(/ HP$/,'')+' HP.')
+   if(r.damage!==d)lines.push(...r.lines.filter(t=>/^(Mitigação|Queimadura)/.test(t)),'Dano final: '+r.damage+' HP.')
+   if(r.ongoing)lines.push('Sangramento: '+r.ongoing+' HP/turno.')
+   if(r.critical)lines.push('Crítico.')
+  }
+  r.text=lines.join('\n')
+  if(quick(s))r.lines=lines.slice(1).concat(r.lines.filter(t=>t.startsWith('HP ')))
+ }
+ return r
+}
 function valid(){
 let bad=main.querySelector('input:invalid')
-if(bad)return bad.ariaLabel+': informe um inteiro entre '+bad.min+' e '+bad.max+'.'
-if(only(S))return '';if(S.hp>S.maxhp)return 'O HP atual deve ser menor ou igual ao máximo.'
+if(bad&&bad.dataset.k.startsWith('opp')&&bad.value==='')return 'Preencha os totais do ataque do adversário.';if(bad)return bad.ariaLabel+': informe um inteiro entre '+bad.min+' e '+bad.max+'.'
+if(only(S))return '';if(quick(S)&&!S.hit)return '';if(quick(S))return S.hp>S.maxhp?'Confira o HP.':!shield(S)&&S.oppBase>S.oppForce?'Confira a base e a força do ataque.':'';if(!decl(S)&&S.hp>S.maxhp)return 'O HP atual deve ser menor ou igual ao máximo.'
 if((S.mode===3&&S.effect<2||!S.mode&&S.element===1)&&S.grade<1)return 'Escolha o grau ou tamanho.'
-if(S.mode<3&&S.manual&&S.hit&&((S.confirmCrit===1&&S.sum<=S.crit)||(S.confirmCrit===2&&S.sum>2*(S.crit-1))))return 'Crítico incompatível com a soma. Confira a rolagem.'
+if(S.mode<3&&S.manual&&(decl(S)||S.hit)&&((S.confirmCrit===1&&S.sum<=S.crit)||(S.confirmCrit===2&&S.sum>2*(S.crit-1))))return 'Crítico incompatível com a soma. Confira a rolagem.'
 return ''
 }
 function sequence(){
@@ -243,47 +310,48 @@ batchText=''
 let out=$('#batchout');out.innerHTML=''
 if(!batch.trim())return
 let list=batch.replace(/2d10\s*:/ig,'').replace(/⚄/g,' ').replace(/\s*\+\s*/g,'+').trim().split(/[,;\s]+/).filter(Boolean)
-if(!list.length||list.length>24||!S.hit||valid()){out.textContent='Confira os campos. Use até 24 acertos por vez.';return}
+if(!list.length||list.length>24||(!decl(S)&&!S.hit)||valid()){out.textContent='Confira os campos. Use até 24 acertos por vez.';return}
 let rows=[],total=0,loss=0,hp=S.hp,inc=false
 for(let x of list){
 if(!/^\d{1,2}(\+\d{1,2})?$/.test(x)){out.textContent='Formato inválido. Exemplo: 12, 10+5, 8';return}
 let [d1,d2]=x.split('+').map(Number),pair=d2!==undefined
 if(pair?(d1<1||d2<1||d1>10||d2>10):d1<2||d1>20){out.textContent='Use dados de 1 a 10 ou somas de 2 a 20.';return}
+if(decl(S)){rows.push(declaration({...S,manual:!pair,sum:d1,d1,d2,confirmCrit:0},rows.length+1).text);continue}
 let r=compute({...S,hp,manual:!pair,sum:d1,d1,d2,confirmCrit:0})
 total+=r.damage;hp=Math.max(0,hp-r.damage);if(S.mode===2&&r.damage)loss+=15
 inc ||= r.unsure
 rows.push(post({...S,manual:!pair,sum:d1,d1,d2,confirmCrit:0},r,rows.length+1))
 }
-let title='Total imediato: '+total+' HP'+(loss?' e '+loss+' CH':'')
-batchText=S.mode===1?rows.join('\n\n'):rows.join('\n')+'\n'+title
+let title=decl(S)?rows.length+' ataques declarados':'Total imediato: '+total+' HP'+(loss?' e '+loss+' CH':'')
+batchText=decl(S)||S.mode===1?rows.join('\n\n'):rows.join('\n')+'\n'+title
 out.innerHTML='<div class="math"><b>'+title+'</b>'+rows.map(x=>'<div>'+esc(x)+'</div>').join('')+'</div>'+(inc?'<p class="small">Para confirmar críticos, informe os pares. Somas ambíguas usam sangramento normal. Efeitos contínuos ficam de fora do total.</p>':'')+btn('batchcopy','Copiar sequência','copy','secondary')
 }
 function update(){
 sequence()
-let error=valid(),r=compute(S),end=only(S)?String(r.dp):r.damage+(r.unit==='ST'?' ST':r.label==='Força declarada'?'':' HP'),k=S.mode
+let error=valid(),r=result(S),end=decl(S)?String(r.damage):r.damage+(r.unit==='ST'?' ST':r.label==='Força declarada'?'':' HP'),k=S.mode
 $('#err').textContent=error
 
 if($('#basicInfo'))$('#basicInfo').textContent='Armamento +'+armPoints[S.arm]+' · Força +'+(S.applyStr?S.str*10:0)+' de dano. O rank não altera a potência. Mínimo de 1 p.'
 if($('#bonus'))$('#bonus').textContent=forceLine(S)+' de força'+(S.attr>5?' · Acima de 5, informe o bônus em Bônus extra.':S.goal?' · Imobilização':S.def>=3&&S.def<=5&&resistance(S)?' · Potência sobre o excedente':' · No dano, o percentual incide só sobre a base.')
 if($('#resInfo'))$('#resInfo').textContent=resLine(S)+(S.defAttr>5&&S.def!==5?' · Acima de 5, informe o bônus no ajuste.':'')
-if($('#rollnote'))$('#rollnote').textContent=error?'':!S.hit?'Sem acerto':(!S.manual?'Soma dos dados: '+(S.d1+S.d2)+' · ':'')+(r.critical?'Crítico confirmado':r.unsure?'A soma não confirma o crítico. Confira os dados no Dattebayo.':'Use os resultados obtidos no Dattebayo.')
-if($('#att'))$('#att').innerHTML=k<3&&!error&&S.hit?tag('Ataque '+((S.manual?S.sum:S.d1+S.d2)+r.at)):''
-let power=only(S)?String(r.dp):r.p==='—'?'—':(r.unit==='ST'?r.p:signed(r.p))
-last=error?'':post(S,r)
-$('#res').innerHTML='<div class="scape">'+art+'<h2>'+(only(S)?r.heading:(S.mine?'Recebido':'Meu ataque')+' · '+r.heading.toLowerCase())+'</h2><div class="power">'+(error?'—':power+'<span>'+(r.unit||'')+'</span>')+'</div><span class="chip">'+(error?'Verifique os campos':r.mod)+'</span></div><div class="inside">'+(error?'<p>'+esc(error)+'</p>':'<div class="stats"><div><span>'+r.label+'</span><strong>'+end+'</strong></div><div><span>'+r.second+'</span><strong>'+r.val+'</strong></div></div><div class="math"><small>Texto para o post</small><b>'+esc(last)+'</b></div>'+(!only(S)?opts('Ver detalhes da conta',r.lines.map(l=>'<div>'+esc(l)+'</div>').join(''),'explain'):'')+''+r.notes.map(t=>'<div class="tip '+(r.critical||r.unsure?'warn':'')+'">'+t+'</div>').join('')+'<div class="actions">'+btn('copy','Copiar cálculo','copy','primary')+btn('record','Registrar','time','secondary')+'</div>')+'</div>'
-$('#mob').innerHTML=btn('result',error?'Verificar campos':only(S)?'Ver minha defesa · '+r.dp:'Ver resultado · '+power+' '+(r.unit||'')+' · '+end,'calc','mobile phonebar')
+if($('#rollnote'))$('#rollnote').textContent=error?'':!decl(S)&&!S.hit?'Sem acerto':(!S.manual?'Soma dos dados: '+(S.d1+S.d2)+' · ':'')+(r.critical?'Crítico confirmado':r.unsure?'A soma não confirma o crítico. Confira os dados no Dattebayo.':'Use os resultados obtidos no Dattebayo.')
+if($('#att'))$('#att').innerHTML=k<3&&!error&&(decl(S)||S.hit)?tag('Ataque '+((S.manual?S.sum:S.d1+S.d2)+r.at)):''
+let power=decl(S)?String(r.p):r.p==='—'?'—':(r.unit==='ST'?r.p:signed(r.p))
+last=error?'':r.text;let neg=!error&&!decl(S)&&r.p<0
+$('#res').innerHTML='<div class="scape'+(neg?' negative':'')+'">'+(neg?redArt:art)+'<h2>'+(decl(S)?r.heading:(S.mine?'Recebido':'Meu ataque')+' · '+r.heading.toLowerCase())+'</h2><div class="power">'+(error?'—':power+'<span>'+(r.unit||'')+'</span>')+'</div><span class="chip">'+(error?'Verifique os campos':r.mod)+'</span></div><div class="inside">'+(error?'<p>'+esc(error)+'</p>':'<div class="stats"><div><span>'+r.label+'</span><strong>'+end+'</strong></div><div><span>'+r.second+'</span><strong>'+r.val+'</strong></div></div><div class="math"><small>'+(decl(S)?'Texto para o post':'Resolução do turno')+'</small><b>'+esc(last)+'</b></div>'+(!decl(S)?opts('Ver detalhes da conta',r.lines.map(l=>'<div>'+esc(l)+'</div>').join(''),'explain'):'')+''+r.notes.map(t=>'<div class="tip '+(r.critical||r.unsure?'warn':'')+'">'+t+'</div>').join('')+'<div class="actions">'+btn('copy',decl(S)?'Copiar post':'Copiar cálculo','copy','primary')+btn('record','Registrar','time','secondary')+'</div>')+'</div>'
+$('#mob').innerHTML=btn('result',error?'Verificar campos':decl(S)?'Ver meu post · '+r.p:'Ver resultado · '+power+' '+(r.unit||'')+' · '+end,'calc','mobile phonebar')
 if(!error)persist()
 }
 
 const tabs=['Calculadora','Presets','Histórico','Regras']
 function item(a,i,t,small=false){
-let s=a.s,r=compute(s),desc=only(s)?'Minha defesa · '+r.dp:s.mine?'Dano recebido · '+r.damage+' HP':t==='log'?a.date+' · '+r.p+' '+(r.unit??'')+' · '+r.damage+(r.label==='Força declarada'?' de força':r.unit==='ST'?' ST':' HP'):s.mode===0?arts[s.art]+' '+s.attr+' · Rank '+ranks[s.rank]+' · '+(s.goal?'Controle':'Dano'):s.mode===2?'Velocidade '+s.vel+' · Punho Gentil':s.mode===1?basicNames[s.kind]+' · '+armOptions[s.arm]+' · Força '+s.str:s.mode===3?effects[s.effect]:'Rank '+ranks[s.rank]+' · Ilusão'
+let s=a.s,r=result(s),desc=decl(s)?r.heading+' · '+r.p:s.mine?'Dano recebido · '+r.damage+' HP':t==='log'?a.date+' · '+r.p+' '+(r.unit??'')+' · '+r.damage+(r.label==='Força declarada'?' de força':r.unit==='ST'?' ST':' HP'):s.mode===0?arts[s.art]+' '+s.attr+' · Rank '+ranks[s.rank]+' · '+(s.goal?'Controle':'Dano'):s.mode===2?'Velocidade '+s.vel+' · Punho Gentil':s.mode===1?basicNames[s.kind]+' · '+armOptions[s.arm]+' · Força '+s.str:s.mode===3?effects[s.effect]:'Rank '+ranks[s.rank]+' · Ilusão'
 return '<div class="listitem">'+btn('load:'+t+':'+i,badge(s.mine?'shield':['sheet','sword','hand','bolt','moon'][s.mode],['','coral','violet','gold','blue'][s.mode])+'<span>'+esc(a.name)+'<small>'+esc(desc)+'</small></span>'+(small?'<span class="right">'+icon('plus')+'</span>':''),'','pick','Carregar '+a.name)+(t==='sample'||small?'':(t==='saved'?btn('rename:'+i,'','edit','icon','Renomear'):'')+btn('delete:'+t+':'+i,'','trash','icon','Excluir'))+'</div>'
 }
 function shelf(){return '<div class="box shelf"><div class="between titleline"><h2>Presets rápidos</h2>'+btn('tab:1','Ver todos','','quiet')+'</div>'+[...saved,...samples].slice(0,3).map((a,i)=>item(a,i<saved.length?i:i-saved.length,i<saved.length?'saved':'sample',true)).join('')+'</div>'}
 const guide=[
 ['Bônus de técnicas','Para os níveis 0 a 5, Ninjutsu concede 0, 0, 50, 100, 150 e 200. Taijutsu concede 0, 0, 20, 50, 100 e 150. Para valores acima da tabela, informe o bônus completo no ajuste. Em presets antigos, confira se você já tinha incluído o bônus à mão.'],
-['Meu ataque ou minha defesa?', 'Em Meu ataque, informe os seus dados e a defesa do alvo. Em Minha defesa, informe apenas a defesa. Ative o cálculo de dano recebido se souber os dados do adversário. No modelo Explosão, o nome descreve o jutsu. Para queimaduras e impactos adicionais, use Efeitos.'],
+['Meu post e resolução','Declare sua parte primeiro. Em Resolver turno, inclua os totais do adversário ou detalhe a técnica. A defesa total entra na potência. A resistência é descontada da força na colisão. Exemplo: 18 − 17 = 1p. Dos 350 de força restam 50 após a barreira de 300. Com +2%, o dano final é 51 HP. A paisagem vermelha indica potência negativa.'],
 ['Como ler a conta','Use depois do acerto. Insira o resultado do atacante no Dattebayo. Some os dois d10 e o atributo aplicável, além do rank se for uma técnica. Subtraia a defesa total. Em Total fixo, 14 já inclui o 11. Em Esquiva use Velocidade, em Bloqueio use Força. Se a defesa evitou todo o golpe, desmarque Acertou. O juiz dá a palavra final.'],
 ['Jutsus e colisões','O rank dá +0 a +6 de E a S+. O atributo da técnica entra em p. O bônus de força de Ninjutsu ou Taijutsu é automático no ataque, na imobilização e na defesa por técnica. Digite a base sem o bônus. A defesa por técnica soma 11, atributo e rank. Bônus de Taijutsu não se aplicam aos golpes básicos nem ao Jūken básico. Em acertos diretos, aplique 2% por ponto à base e some os bônus depois. Exemplo: 200 + 6% = 212, depois +150 = 362. Com resistência de técnica, o modificador incide só no excedente entre força total e resistência. Espaço-tempo usa Ninjutsu, com resistência informada. O modo Imobilização mostra força declarada, sem converter em dano. Resolva à parte Kekkaijutsu, choques entre ofensivas, elementos e outras exceções.'],
 ['Custos e manutenção','Os valores de base e CH podem ser editados. A opção Manipulação aplica 20% ao custo de tabela. A manutenção de B ou superior custa 20% do custo por turno, e o gasto de 1 ST por uso ou manutenção de B+ é único no turno. A calculadora não desconta recursos da ficha.'],
@@ -307,13 +375,13 @@ function go(t){tab=t;draw();window.scrollTo(0,0)}
 function price(){S.cost=Math.ceil(costs[S.rank]*(S.manip&&S.mode===0?1.2:1))}
 main.oninput=ev=>{
 let el=ev.target,k=el.dataset.k;if(el.hasAttribute('data-batch')){batch=el.value;sequence();return}if(!k)return
-if(k==='effP'&&el.value!==''&&+el.value<1)el.value='1';S[k]=el.type==='checkbox'?el.checked:+el.value
-if(el.type==='text')S[k]=el.value;
+if(k==='effP'&&el.value!==''&&+el.value<1)el.value='1';let hadShield=!!shield(S);S[k]=el.type==='checkbox'?el.checked:+el.value
+if(k.startsWith('opp')&&el.value==='')S[k]=-1;if(el.type==='text')S[k]=el.value;
 if(k==='sum'||k==='crit'){S.confirmCrit=0;let c=$('[data-k=confirmCrit]');if(c)c.value='0'}
 if(k==='rank'){S.base=bases[S.rank];price()}
 if(k==='manip')price()
 if(k==='def'||k==='drank'){S.defBase=S.def===5?0:bases[S.drank];S.dbOn=0}
-if(el.tagName==='SELECT'||k==='manip'||k==='incoming')refresh();else update()
+if(el.tagName==='SELECT'||k==='manip'||k==='detailed'||k==='hit'||(quick(S)&&hadShield!==!!shield(S)))refresh();else update()
 }
 main.addEventListener('focusin',e=>{if(e.target.type==='number')e.target.select()})
 function pop(t,body){dialog.innerHTML='<div class="between"><h2>'+t+'</h2>'+btn('close','','x','icon','Fechar')+'</div>'+body;if(!dialog.open)dialog.showModal()}
@@ -334,8 +402,8 @@ case 'theme':dark=!dark;$('.tools button').innerHTML=icon(dark?'sun':'moon');doc
 case 'close':dialog.close();break
 case 'settings':pop('Preferências','<p>Os presets e o histórico ficam salvos neste navegador.</p><div class="actions">'+btn('theme','Alternar tema','moon','secondary')+'</div><div class="actions">'+btn('export','Exportar presets','save','primary')+btn('import','Importar','','secondary')+'</div>');break
 case 'manual':if(!S.manual){if(S.d1>0&&S.d2>0){S.sum=S.d1+S.d2;S.confirmCrit=Math.max(S.d1,S.d2)>=S.crit?1:2}}else if(S.d1+S.d2!==S.sum){S.d1=0;S.d2=0}S.manual=!S.manual;refresh();break
-
-case 'mode':{if(+k===S.mode)break;batch='';active='';if(+k===4||S.mode===4)S.base=bases[S.rank];S.title='';S.mode=+k;S.confirmCrit=0;S.grade=1;S.extra=0;price();refresh();draw();break}
+case 'phase':if(S.mine)S.incoming=!!+k;else S.resolve=!!+k;refresh();break
+case 'mode':{if(+k===S.mode)break;batch='';active='';if(+k===4||S.mode===4)S.base=bases[S.rank];if(!S.mine)S.title='';S.mode=+k;S.confirmCrit=0;S.grade=1;S.extra=0;price();draw();break}
 case 'reset':batch='';S=S.mine?selfDef():{...def};active='';draw();say('Valores iniciais restaurados');break
 
 case 'batchcopy':copy(batchText);break
@@ -347,7 +415,7 @@ case 'record':if(last){log.unshift({name:active||actionName(S),s:{...S},date:new
 case 'load':{batch='';let a=({saved,log,sample:samples})[k][+v];if(S.mine!==a.s.mine)other=S;S={...a.s};active=a.name;go(0);say('Carregado • '+active);break}
 case 'delete':if(confirm('Excluir este registro?')){(k==='log'?log:saved).splice(+v,1);persist();draw()}break
 case 'clear':if(log.length&&confirm('Apagar todo o histórico deste navegador?')){log=[];persist();draw()}break
-case 'copyall':copy(log.map(a=>post(a.s,compute(a.s))).join('\n'));break
+case 'copyall':copy(log.map(a=>result(a.s).text).join('\n'));break
 case 'export':{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,saved},null,2)],{type:'application/json'}));a.download='Kiri-presets.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);break}
 case 'import':dialog.close();$('#file').click();break
 }
@@ -355,7 +423,6 @@ case 'import':dialog.close();$('#file').click();break
 $('#file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{if(f.size>2e6)throw Error();let data=JSON.parse(await f.text()),arr=clean(data.saved);if(!arr.length)throw Error();for(let a of arr){let orig=a.name,i=2;while(saved.some(b=>b.name===a.name))a.name=orig+' ('+(i++)+')';saved.push(a)}persist();go(1);say(arr.length+' preset(s) importado(s)')}catch{say('Arquivo sem presets válidos. Use o JSON exportado pelo Kiri.')}e.target.value=''}
 draw()
 </script></body></html>
-
 <!--Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
